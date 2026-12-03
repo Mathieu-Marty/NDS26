@@ -39,6 +39,18 @@ const STYLES = {
     const mel = [76, 79, 0, 77, 76, 0, 74, 72, 0, 74, 76, 0, 79, 81, 79, 77, 76, 74, 72, 0, 0, 67, 72, 76];
     if (s % 2 === 0) { const n = mel[(bar % 4) * 6 + s / 2]; if (n) a.accordion(t, midi(n), a.step * 1.8); }
   } },
+  darkwave: { bpm: 118, steps: 16, play(a, s, t, bar) {
+    const root = [45, 45, 41, 43][bar % 4];
+    if (s % 4 === 0) a.kick(t, 0.45);
+    if (s === 4 || s === 12) a.snare(t, 0.18);
+    if (s % 2 === 1) a.hat(t, 0.03);
+    a.tone(t, midi(root - 12 + (s % 8 === 6 ? 12 : 0)), a.step * 0.9, 'sawtooth', 0.07, 420);
+    if (s === 0) a.pad(t, [midi(root + 12), midi(root + 15), midi(root + 19)], a.bar * 0.9, 0.025);
+  } },
+  cornell: { bpm: 60, steps: 16, play(a, s, t) {
+    if (s === 0) a.pad(t, [midi(52), midi(59), midi(64)], a.bar * 0.95, 0.03);
+    if (s === 8) a.tone(t, midi(76), 1.2, 'sine', 0.03);
+  } },
   shop: { bpm: 90, steps: 16, play(a, s, t, bar) {
     const ch = CHORDS[['C', 'Am', 'F', 'G'][bar % 4]];
     if (s === 0 || s === 8) for (const n of ch) a.tone(t, midi(n + 12), 0.9, 'sine', 0.05);
@@ -69,6 +81,20 @@ class AudioEngine {
     setInterval(() => this.schedule(), 25);
   }
 
+  // Bourdonnement du secteur à 50 Hz (+ harmonique), niveau selon la tension.
+  setHum(level) {
+    if (!this.ctx) return;
+    if (!this.hum) {
+      this.hum = this.ctx.createGain(); this.hum.gain.value = 0; this.hum.connect(this.master);
+      for (const [f, v] of [[50, 1], [100, 0.5], [150, 0.15]]) {
+        const o = this.ctx.createOscillator(); o.frequency.value = f;
+        const g = this.ctx.createGain(); g.gain.value = v; o.connect(g); g.connect(this.hum); o.start();
+      }
+    }
+    const v = settings.calm ? 0 : level * settings.sfx * 0.05;
+    this.hum.gain.setTargetAtTime(v, this.ctx.currentTime, 0.5);
+  }
+
   applyVolumes() {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
@@ -95,7 +121,7 @@ class AudioEngine {
   schedule() {
     const st = STYLES[this.style];
     if (!st || this.ctx.state !== 'running') return;
-    this.step = 60 / st.bpm / 4; this.bar = this.step * st.steps;
+    this.step = 60 / (st.bpm * (this.tempo || 1)) / 4; this.bar = this.step * st.steps;
     while (this.next < this.ctx.currentTime + 0.12) {
       if (!this.fading) st.play(this, this.stepIdx, this.next, this.barIdx);
       this.next += this.step;
@@ -171,9 +197,22 @@ class AudioEngine {
       case 'pq': for (let i = 0; i < 6; i++) this.noiseHit(t + i * 0.09, 0.08, 0.15, 'lowpass', 900, o); break;
       case 'click': T(800, 0.05, 'square', 0.05); break;
       case 'win': [0, 4, 7, 12].forEach((n, i) => this.tone(t + i * 0.15, midi(67 + n), 0.6, 'triangle', 0.15, 0, 0, o)); break;
+      case 'minitel': this.tone(t, 1300, 0.5, 'sine', 0.08, 0, 0, o); this.tone(t + 0.5, 2100, 0.6, 'sine', 0.08, 0, 0, o); break;
+      case 'modem': for (let i = 0; i < 10; i++) this.tone(t + i * 0.09, [1200, 2400, 980, 1650][i % 4], 0.09, 'square', 0.04, 0, 0, o); this.noiseHit(t + 0.9, 0.6, 0.06, 'bandpass', 1800, o); break;
+      case 'laser': T(1400, 0.12, 'square', 0.05, 0.3); break;
+      case 'tube': for (let i = 0; i < 8; i++) this.tone(t + i * 0.5, midi(57), 0.25, 'square', 0.06, 1200, 0, o); break;
+      case 'hit': T(160, 0.2, 'sawtooth', 0.1, 0.5); break;
+      case 'bonus': T(880, 0.15, 'triangle', 0.1, 2); break;
       default: break;
     }
   }
 }
 
 export const audio = new AudioEngine();
+
+// Coupe la musique (effet « Silence total » du Lasergame) sans toucher aux réglages.
+audio.setMusicMute = function setMusicMute(on) {
+  if (!this.ctx || this.fading || this.silenced === on) return;
+  this.silenced = on;
+  this.music.gain.setTargetAtTime(on ? 0 : settings.music, this.ctx.currentTime, 0.1);
+};
