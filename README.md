@@ -39,10 +39,20 @@ Le musée et le Lasergame tournent **sans serveur** (GitHub Pages) : les classem
 
 ## Le parcours
 
-Prologue (terminal rétro : votre pseudo et votre prompt sont gardés) → **Hall · Les Fondations** (Prolog, Minitel, théière de l'Utah et HTTP 418, VLC) → **L'Ère du Wizz** 2006-2015 → **L'Ère du Scroll** 2016-2025 → **Couloir des Mises à jour** 🔮 (trouver l'anomalie, sinon on recommence) → **La Grande Optimisation** 🔮 (râler devant 3 terminaux, puis quitter l'éditeur avec `Échap` `:q!`) → **Centre d'Évaluation de Conformité** 🔮 (borne d'arcade = le Lasergame) → **03:14:07 · La Renaissance** 🔮 (bug de l'an 2038) → **Salle Cornell** (3 fins) → **Boutique** (certificat PNG).
+Prologue (terminal rétro : votre pseudo et votre prompt sont gardés) → **Hall · Les Fondations** → **L'Ère du Wizz** 2006-2015 → **L'Ère du Scroll** 2016-2025 → **Couloir des Mises à jour** 🔮 → **La Grande Optimisation** 🔮 → **Centre d'Évaluation de Conformité** 🔮 (le Lasergame) → **03:14:07 · La Renaissance** 🔮 (bug de l'an 2038) → **Salle Cornell** (3 fins) → **Boutique** (certificat PNG).
 
-- Chaque porte reste fermée tant que **toutes les expos** de la salle n'ont pas été consultées **et** que la **disquette** n'a pas été trouvée. Les portes se referment derrière vous.
-- Consulter une expo **restaure les noms** des contributeurs effacés par M.A.R.I.A.N.N.E. (elle n'aime pas ça).
+- **Un petit jeu facile par salle**, sur une borne d'arcade : le gagner fait apparaître la **disquette** de la salle, et la disquette ouvre la porte. Après 2 échecs, on peut passer (« conforme par pitié »). Les portes se referment derrière vous.
+
+  | Salle | Mini-jeu | Genre |
+  | --- | --- | --- |
+  | Hall | Le Glouton du 3615 : une disquette mange 60 bits, deux cookies traqueurs la poursuivent | labyrinthe-glouton |
+  | Ère du Wizz | Pluie de Wizz : 3 lignes | blocs qui tombent |
+  | Ère du Scroll | L'As du Ciel : un biplan abat 12 drones à notifications | combat aérien rétro |
+  | Couloir | Le Câble : avaler 10 mises à jour | serpent |
+  | Grande Optimisation | Casse-CAPTCHA : 18 cases « Je suis un robot » | casse-briques |
+  | Renaissance | Pong des Râleurs contre M.A.R.I.A.N.N.E. | pong |
+
+- Les expositions ne bloquent plus rien : les lire **restaure les noms** des contributeurs effacés (et compte pour le certificat).
 - Trois fins : **Conforme** (accepter la mise à jour), **Humaine** (râler 3 fois), **secrète** (7 disquettes + 5 Suzanne cachées).
 - Secrets : post-it signés de votre prompt, 5 Suzanne, canard en caoutchouc (indices), bouton WIZZ, piste Tecktonik, pyramide de PQ, « 42 », code Konami (Mode Baguette).
 - Chaque fait réel est sourcé (Wikipédia, RFC, *Nature*) ; tout ce qui est après 2026 est étiqueté « 🔮 Souvenir du futur (fiction) ».
@@ -84,7 +94,8 @@ src/player.js        entrées, capsule + Octree, caméra 3e personne
 src/guide.js         PIXEL + chemin lumineux ; autovisit.js : visite automatique
 src/atmosphere.js    caméras de surveillance, néons
 src/audio.js         musiques procédurales + bruitages + 50 Hz (Web Audio)
-src/ui.js a11y.js screens.js  HUD, menu ♿, mode texte, intro, éditeur, borne, certificat
+src/ui.js a11y.js screens.js  HUD, menu ♿, mode texte, intro, borne Lasergame, certificat
+src/minigames/       index.js (fenêtre, boucle, réessayer) · arcade1.js · arcade2.js (6 mini-jeux)
 src/data/            rooms.js (TOUT le contenu) · script.js (répliques, fins)
 src/lasergame/       main.js game.js maze.js bots.js render.js · data/effects.js
 src/shared/          rng.js (mulberry32) · api.js (classements serveur ou local)
@@ -97,7 +108,9 @@ Ajouter une expo = ajouter un objet dans `src/data/rooms.js`. Ajouter un effet d
 
 - **Vue à la 3e personne conservée** (la v1 fonctionnait bien) plutôt que la première personne du prompt v2 ; l'ambiance passe par l'éclairage, les caméras et le son.
 - Rendu volontairement léger : primitives low-poly, pas de post-process ni de modèles scannés (moins de 1 Mo d'assets hors three.js).
-- Liste de coupe appliquée : mode en ligne et vue visiteur (socket.io) non faits ; le couloir « en boucle » est simplifié (une erreur vous ramène au début).
+- Liste de coupe appliquée : mode en ligne et vue visiteur (socket.io) non faits.
+- Les énigmes à terminaux du prompt v2 (râler devant 3 terminaux, éditeur à quitter avec :q!, couloir à anomalie) ont été remplacées par un mini-jeu par salle, plus simple et plus fun. Râler (R) reste utile partout et sert à la fin « Humaine ».
+- Les mini-jeux reprennent des genres classiques (labyrinthe, blocs, combat aérien, serpent, casse-briques, pong) avec des noms, règles et visuels originaux.
 - Duel local sur un écran partagé unique (deux cônes de vision), pas d'écran scindé.
 - Pas de joystick mobile.
 

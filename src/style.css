@@ -84,13 +84,15 @@ body.reduced .shake, body.reduced .glitch { animation: none; }
 body.contrast { --bg: #000; --fg: #fff; --muted: #fff; --accent: #ffff00; }
 body.contrast .box { border: 2px solid #fff; }
 
-/* Terminal :q! et borne d'arcade */
-#vim { background: rgba(0, 0, 0, 0.96); }
-.vimbox { width: min(760px, 100%); font-family: 'Cascadia Mono', Consolas, monospace; color: #d0d0d0; }
-.vimbox pre { margin: 0; white-space: pre-wrap; font-size: 1.05rem; }
-.vimbox .tilde { color: #4a6ee0; }
-.vimstatus { border-top: 1px solid #444; margin-top: 0.5rem; padding-top: 0.3rem; min-height: 1.4em; color: #fff; }
-.vimhelp { background: #ffe873; color: #222; padding: 0.4rem 0.6rem; transform: rotate(-1.5deg); display: inline-block; }
 #arcadeFrame { padding: 0; background: #000; }
 #arcadeFrame iframe { width: 100%; height: 100%; border: 0; }
 #arcadeFrame #arcadeQuit { position: absolute; top: 10px; right: 10px; }
+
+/* Mini-jeux */
+#minigame { background: rgba(4, 4, 10, 0.95); }
+.mgbox { width: min(520px, 100%); text-align: center; }
+.mgbox h2 { margin: 0 0 0.3rem; color: var(--accent); }
+.mgbox canvas { width: min(480px, 100%, 62vh); aspect-ratio: 1; border: 2px solid #333; border-radius: 6px; image-rendering: pixelated; }
+.mgrules { margin: 0 0 0.5rem; }
+.mgstatus { min-height: 1.4em; font-weight: 700; }
+.mgkeys { color: var(--muted); font-size: 0.85rem; margin: 0; }

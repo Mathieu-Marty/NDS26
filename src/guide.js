@@ -66,7 +66,7 @@ export class Guide {
         steps.push({ room: i, at: new THREE.Vector3(1.5, 0, room.z0 - 2), say: d.intro });
       } else {
         steps.push({ room: 0, at: new THREE.Vector3(1.5, 0, room.center.z - 1), say: d.intro });
-        steps.push({ room: 0, at: new THREE.Vector3(-1.5, 0, room.center.z + 2), say: 'Chaque salle cache une disquette. Et chaque porte reste fermée tant que vous n’avez pas consulté toutes les expos. Ramassez, lisez, restaurez les noms.' });
+        steps.push({ room: 0, at: new THREE.Vector3(-1.5, 0, room.center.z + 2), say: 'Chaque salle a une borne d’arcade. Gagnez la partie, une disquette apparaît, et la porte s’ouvre. Lisez les expos pour restaurer les noms.' });
       }
       for (const it of interactables) {
         if (it.room !== i || it.kind !== 'exhibit') continue;
@@ -74,16 +74,15 @@ export class Guide {
         const at = it.stand.clone().add(new THREE.Vector3(-side.z, 0, side.x).multiplyScalar(1.3));
         steps.push({ room: i, at, say: it.data.pixel || `${it.data.year} : ${it.data.title}. Approchez-vous et appuyez sur E.` });
       }
-      if (room.terminals) {
-        steps.push({ room: i, at: room.toWorld([0, -8]), say: 'La sortie est verrouillée par M.A.R.I.A.N.N.E. Râlez devant ses trois terminaux avec la touche R. Elle déteste ça.', wait: 'rages' });
+      if (room.minigame) {
+        const m = room.minigame.pos, c = room.center;
+        steps.push({ room: i, at: new THREE.Vector3(m.x + Math.sign(c.x - m.x || 1) * 1.6, 0, m.z + 1.6), say: `La borne de la salle : ${room.minigame.label.replace('Jouer : ', '')}. Gagnez une partie et la disquette apparaîtra.`, wait: 'minigame' });
       }
-      if (d.anomalies) steps.push({ room: i, at: room.toWorld([0, 2]), say: 'Ce couloir boucle. Un seul panneau est anormal. Signalez-le avec E. Si vous vous trompez, on recommence.', wait: 'loop' });
       if (d.arcade) steps.push({ room: i, at: room.toWorld([1.8, -3.5]), say: 'La borne d’arcade. Sortez du Labyrinthe des Portes pour gagner la disquette. Les portes mentent, méfiez-vous.', wait: 'arcade' });
       if (room.fragment) {
         const f = room.fragment.pos;
         steps.push({ room: i, at: new THREE.Vector3(f.x * 0.75, 0, f.z + 1.8), say: d.fragment.hint, wait: 'fragment' });
       }
-      if (d.vim) steps.push({ room: i, at: room.toWorld([7, -9]), say: 'Le terminal de sortie. Un éditeur de texte. Personne n’a jamais réussi à en sortir. Bonne chance.', wait: 'vim' });
       if (d.cornell) steps.push({ room: i, at: room.toWorld([3, 2]), say: 'C’est à vous de décider. Moi, je reste neutre. Enfin, j’essaie.', wait: 'ending' });
       if (d.counter) steps.push({ room: i, at: room.toWorld([2.5, -1]), say: d.intro, wait: 'certificate' });
     }

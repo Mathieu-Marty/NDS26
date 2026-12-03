@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { makeLabel, mat } from './props.js';
 import { suzanne, duck } from './props2.js';
+import { MINIGAME_TITLES } from './minigames/index.js';
 
 export const faceCenter = (x, z) => Math.atan2(-x, -z);
 
@@ -9,28 +10,18 @@ function group(p, rot) { const g = new THREE.Group(); g.position.copy(p); g.rota
 // Éléments spéciaux d'une salle (définis par des clés de rooms.js).
 export function buildFeatures(data, { room, pal, collision, decor, interactables, updaters, box }) {
   const i = room.index;
-  if (data.terminals) {
-    room.terminals = data.terminals.map((tp, k) => {
-      const p = room.toWorld(tp);
-      const g = group(p, faceCenter(tp[0], tp[1]));
-      box(1, 1.6, 0.6, '#5f6368', 0, 0.8, 0, g);
-      const screen = makeLabel('Tout va bien.\nVeuillez sourire.', { w: 0.9, h: 0.6, title: 'M.A.R.I.A.N.N.E.', accent: '#9e9e9e', fg: '#cfd8dc' });
-      screen.position.set(0, 1.25, 0.31); g.add(screen);
-      collision.add(g);
-      const it = { kind: 'terminal', pos: p, room: i, index: k, screen, raged: false, label: 'Râler devant le terminal' };
-      interactables.push(it);
-      return it;
-    });
-  }
-  if (data.vim) {
-    const p = room.toWorld(data.vim.pos);
-    const g = group(p, faceCenter(data.vim.pos[0], data.vim.pos[1]));
-    box(1.1, 1.7, 0.6, '#202124', 0, 0.85, 0, g);
-    const scr = makeLabel('~\n~\n-- INSERTION --', { w: 0.95, h: 0.65, title: 'sortie.txt', accent: '#39ff6a', fg: '#39ff6a', bg: '#050805' });
-    scr.position.set(0, 1.3, 0.31); g.add(scr);
+  if (data.minigame) {
+    const mg = data.minigame, p = room.toWorld(mg.pos);
+    const g = group(p, faceCenter(mg.pos[0], mg.pos[1]));
+    box(1.1, 2, 0.85, '#15151f', 0, 1, 0, g);
+    box(1.1, 0.25, 0.87, pal.accent, 0, 1.95, 0, g, 1);
+    const title = MINIGAME_TITLES[mg.id];
+    const scr = makeLabel('Mini-jeu\nAppuyez sur E', { w: 0.9, h: 0.65, title, accent: pal.accent, fg: '#ffffff', bg: '#05050c' });
+    scr.position.set(0, 1.35, 0.44); g.add(scr);
     collision.add(g);
-    room.vim = { kind: 'vim', pos: p, room: i, label: 'Utiliser le terminal de sortie' };
-    interactables.push(room.vim);
+    const it = { kind: 'minigame', pos: p, room: i, id: mg.id, label: 'Jouer : ' + title };
+    interactables.push(it);
+    room.minigame = it;
   }
   if (data.counter) {
     const p = room.toWorld(data.counter.pos);
@@ -62,17 +53,6 @@ export function buildFeatures(data, { room, pal, collision, decor, interactables
         scr.material = makeLabel(text, { w: 4, h: 2.6, title: 'CLASSEMENT · TEST n°2031', accent: pal.accent, fg: pal.accent, bg: '#020602' }).material;
       },
     };
-  }
-  if (data.anomalies) {
-    const all = [{ ...data.anomalies.good, good: true }, ...data.anomalies.decoys];
-    for (const a of all) {
-      const p = room.toWorld(a.pos);
-      const g = group(p, faceCenter(a.pos[0], a.pos[1]));
-      box(0.12, 1.4, 0.12, '#444', 0, 0.7, 0, g);
-      const lab = makeLabel(a.text, { w: 1.6, h: 0.5, accent: '#2ecc71', fg: '#2ecc71', bg: '#06140a' }); lab.position.y = 1.7; g.add(lab);
-      collision.add(g);
-      interactables.push({ kind: 'anomaly', pos: p, room: i, good: !!a.good, label: 'Signaler une anomalie' });
-    }
   }
   if (data.cornell) {
     const orb = new THREE.Mesh(new THREE.SphereGeometry(0.6, 24, 16), mat('#fff6e8', 3));

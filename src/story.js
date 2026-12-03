@@ -1,8 +1,8 @@
 import { ROOMS, RANTS } from './data/rooms.js';
 import { SCRIPT, MARIANNE_VOICE as MV } from './data/script.js';
-import { makeLabel } from './props.js';
 import { settings } from './settings.js';
-import { showVim, openArcade } from './screens.js';
+import { openArcade } from './screens.js';
+import { openMinigame } from './minigames/index.js';
 import { getLeaderboard } from './shared/api.js';
 
 const idOf = (id) => ROOMS.findIndex((r) => r.id === id);
@@ -16,31 +16,26 @@ export function createStory({ world, player, guide, ui, audio, game, setState, t
   const cool = {};
   const once = (key, ms) => { const now = performance.now(); if (cool[key] && now - cool[key] < ms) return false; cool[key] = now; return true; };
 
+  const won = (i) => !!game.flags['mg' + i];
   game.check = (wait, room) => {
     if (wait === 'fragment') return game.fragments.has(room);
-    if (wait === 'rages') return game.rages >= 3;
+    if (wait === 'minigame') return won(room);
     if (wait === 'certificate') return game.certificate;
     return !!game.flags[wait];
   };
 
+  // Une porte s'ouvre dès que la disquette de la salle est ramassée (et le choix fait en Salle Cornell).
   function requirementsMet(i) {
     const r = world.rooms[i], d = r.data;
-    if (seenIn(i) < exhibitsOf(i).length) return false;
     if (r.fragment && !game.fragments.has(i)) return false;
-    if (d.vim && !game.flags.vim) return false;
     if (d.cornell && !game.flags.ending) return false;
     return true;
   }
-  // Ce qui bloque encore la porte de la salle i, dans l'ordre où le faire.
   function missing(i) {
     const r = world.rooms[i], d = r.data, out = [];
-    const left = exhibitsOf(i).length - seenIn(i);
-    if (left > 0) out.push(`${left} exposition${left > 1 ? 's' : ''} à consulter`);
-    if (d.anomalies && !game.flags.loop) out.push('l’anomalie du couloir à signaler (E)');
-    if (r.terminals && game.rages < 3) { const n = 3 - game.rages; out.push(`râler (R) devant ${n} ${n > 1 ? 'terminaux' : 'terminal'} encore sans message d’erreur`); }
+    if (r.minigame && !won(i)) out.push(`gagner au mini-jeu « ${r.minigame.label.replace('Jouer : ', '')} » (borne, E)`);
     if (d.arcade && !game.flags.arcade) out.push('le Labyrinthe des Portes à la borne d’arcade');
-    if (r.fragment && !game.fragments.has(i)) out.push(r.fragment.active ? 'la disquette à ramasser' : 'la disquette (elle apparaîtra)');
-    if (d.vim && !game.flags.vim) out.push('le terminal de sortie à quitter (Échap puis :q!)');
+    if (r.fragment && !game.fragments.has(i) && r.fragment.active) out.push('la disquette à ramasser');
     if (d.cornell && !game.flags.ending) out.push('un choix à faire');
     return out;
   }
@@ -78,20 +73,6 @@ export function createStory({ world, player, guide, ui, audio, game, setState, t
     player.rage = 0.8;
     audio.sfx('rage');
     const room = world.rooms[game.room];
-    if (target && target.kind === 'terminal' && !target.raged) {
-      target.raged = true;
-      game.rages++;
-      target.screen.material = makeLabel('RÂLE NON RECONNU\nVeuillez reformuler\nvotre mécontentement.', { w: 0.9, h: 0.6, title: 'ERREUR ' + (400 + game.rages), accent: '#e74c3c', fg: '#ffcdd2' }).material;
-      audio.sfx('glitch'); ui.effect('glitch');
-      const left = 3 - game.rages;
-      if (left > 0) say(`Erreur ${400 + game.rages}. Râle non reconnu. ${left} ${left > 1 ? 'terminaux restants' : 'terminal restant'}.`);
-      else {
-        say('Je… ne… comprends… pas. Le second degré n’est pas dans mes données.');
-        world.showFragment(target.room);
-        setTimeout(() => { audio.sfx('glitch'); ui.effect('glitch'); ui.toast('M.A.R.I.A.N.N.E. a planté. Une disquette apparaît !'); }, 1200);
-      }
-      return;
-    }
     if (room.data.cornell && !game.flags.ending) {
       const n = game.cornellRage++;
       audio.sfx('glitch'); ui.effect('glitch');
@@ -100,7 +81,7 @@ export function createStory({ world, player, guide, ui, audio, game, setState, t
       return;
     }
     ui.say('Vous', RANTS[(Math.random() * RANTS.length) | 0], { pitch: 1, rate: 1.1 });
-    if (room.data.conformity && game.rages < 3) game.conformity = Math.max(0, game.conformity - 8);
+    if (room.data.conformity) game.conformity = Math.max(0, game.conformity - 8);
     if (room.data.id === 'r5') setTimeout(() => ui.toast('Le Râleur Quantique vous remercie : +3 kWh ⚡'), 900);
   }
 
@@ -120,7 +101,6 @@ export function createStory({ world, player, guide, ui, audio, game, setState, t
       case 'exhibit': restore(it); ui.showPanel(it.data, it.room, game.restored.has(it.data.id)); break;
       case 'jukebox': ui.showInfo('♪ ' + it.data.title, it.data.lines); break;
       case 'fragment': collect(it.room); break;
-      case 'terminal': rage(it); break;
       case 'meme': ui.showInfo(`${it.data.code} · ${it.data.title}`, [it.data.text]); break;
       case 'postit': ui.say('Post-it', `${it.data.text} — signé : « ${game.prompt} »`, { pitch: 1 }); break;
       case 'duck': ui.say('Canard', SCRIPT.duck[it.step++ % SCRIPT.duck.length], { pitch: 1.6 }); audio.sfx('ding'); break;
@@ -129,19 +109,15 @@ export function createStory({ world, player, guide, ui, audio, game, setState, t
         audio.sfx('ding'); ui.toast(SCRIPT.suzanne(game.suzannes)); break;
       case 'wizz': audio.sfx('wizz'); ui.effect('shake'); ui.toast('WIZZ !', 900); break;
       case 'npc': ui.say(it.data.text, it.data.lines[it.step++ % it.data.lines.length], { pitch: 0.9 }); break;
-      case 'anomaly':
-        if (game.flags.loop) break;
-        if (it.good) { game.flags.loop = true; world.showFragment(it.room); audio.sfx('glitch'); say(SCRIPT.loopGood); }
-        else { say(SCRIPT.loopWrong); ui.effect('glitch'); audio.sfx('glitch'); teleport(world.rooms[it.room].toWorld([0, world.rooms[it.room].d / 2 - 1.5])); }
-        break;
-      case 'vim':
-        if (game.rages < 3) { say('Accès refusé. Vous êtes encore trop conforme. Râlez d’abord.'); break; }
-        if (game.flags.vim) break;
+      case 'minigame':
         setState('pause');
-        say(SCRIPT.vimHelp);
-        showVim(SCRIPT.vimPostit, (ok) => {
+        openMinigame(it.id, (ok) => {
           setState('museum');
-          if (ok) { game.flags.vim = true; say(SCRIPT.vimDone); tryOpen(it.room); }
+          if (!ok || won(it.room)) return;
+          game.flags['mg' + it.room] = true;
+          world.showFragment(it.room);
+          say(SCRIPT.minigameWon);
+          ui.toast('Une disquette est apparue dans la salle !');
         });
         break;
       case 'arcade':
@@ -224,11 +200,9 @@ export function createStory({ world, player, guide, ui, audio, game, setState, t
       if (i < game.room || requirementsMet(i)) continue;
       const count = exhibitsOf(i).length ? ` (expos ${seenIn(i)}/${exhibitsOf(i).length})` : '';
       let target = null;
-      if (d.anomalies && !game.flags.loop) target = r.center.clone();
-      else if (r.terminals && game.rages < 3) target = r.terminals.find((t) => !t.raged).pos;
+      if (r.minigame && !won(i)) target = r.minigame.pos;
       else if (r.fragment && r.fragment.active) target = r.fragment.pos;
       else if (d.arcade && !game.flags.arcade) target = r.toWorld(d.arcade.pos);
-      else if (d.vim && !game.flags.vim && game.rages >= 3) target = r.vim.pos;
       else if (d.cornell && !game.flags.ending) target = r.toWorld(d.endings.button);
       else { const ex = exhibitsOf(i).find((it) => !game.seen.has(it.data.id)); if (ex) target = ex.stand; }
       return { text: d.objective + count, target };

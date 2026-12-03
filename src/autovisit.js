@@ -13,12 +13,9 @@ export function createAutoVisit({ world, player, rig, game, interact, rage }) {
       const d = ROOMS[r.index];
       const ex = find(r, 'exhibit', (it) => !game.seen.has(it.data.id));
       if (ex) return ex;
-      if (d.anomalies && !game.flags.loop) return find(r, 'anomaly', (it) => it.good);
-      const t = r.terminals && r.terminals.find((x) => !x.raged);
-      if (t) return t;
+      if (r.minigame && !game.flags['mg' + r.index]) return r.minigame;
       if (d.arcade && !game.flags.arcade) return find(r, 'arcade');
       if (r.fragment && r.fragment.active && !game.fragments.has(r.index)) return r.fragment;
-      if (d.vim && !game.flags.vim) return r.vim;
       if (d.cornell && !game.flags.ending) return { kind: 'cornellRage', pos: r.toWorld([0, -1]), stand: r.toWorld([0, 1]), room: r.index };
       if (d.counter && !game.certificate) return find(r, 'counter');
     }

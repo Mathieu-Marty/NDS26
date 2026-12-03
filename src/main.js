@@ -60,9 +60,9 @@ let near = null;
 function findNear(p) {
   let best = null, bd = Infinity;
   for (const it of world.interactables) {
-    if (it.passive || it.active === false || (it.kind === 'terminal' && it.raged)) continue;
+    if (it.passive || it.active === false) continue;
     const d = Math.hypot(it.pos.x - p.x, it.pos.z - p.z);
-    const r = ['exhibit', 'jukebox', 'counter', 'arcade'].includes(it.kind) ? 2.8 : 2.2;
+    const r = ['exhibit', 'jukebox', 'counter', 'arcade', 'minigame'].includes(it.kind) ? 2.8 : 2.2;
     if (d < r && d < bd) { best = it; bd = d; }
   }
   return best;
@@ -207,7 +207,7 @@ renderer.setAnimationLoop((now) => {
   audio.setHum(ROOMS[game.room].fiction ? 0.6 + tension : 0.3 + tension);
 
   near = ui.panelOpen ? null : findNear(p);
-  if (near) ui.hint(near.label, near.kind === 'terminal' ? 'R' : 'E');
+  if (near) ui.hint(near.label);
   else ui.hint(settings.autoVisit && !auto.moving && !ui.panelOpen ? 'Étape suivante de la visite' : null, 'Espace');
   if (near && near.data && near.data.model === 'minitel' && !game.flags.minitelBip) { game.flags.minitelBip = true; audio.sfx('minitel'); }
   story.memory.update(dt, canvas);

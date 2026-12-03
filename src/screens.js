@@ -113,45 +113,6 @@ export function showShop(data, onClose) {
   scr.querySelector('#dl').focus();
 }
 
-// --- Terminal de sortie de la salle 3 : un éditeur modal. Il faut taper Échap puis :q!
-export function showVim(helpText, cb) {
-  const scr = ui.el('section', { id: 'vim', class: 'screen', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Éditeur de texte du terminal de sortie' });
-  scr.innerHTML = `<div class="vimbox"><pre id="vimText">Pour sortir, quittez l’éditeur.\n</pre><pre class="tilde">~\n~\n~\n~</pre>
-    <div class="vimstatus" id="vimStatus" aria-live="polite">-- INSERTION --</div>
-    <p class="vimhelp" id="vimHelp" hidden>${ui.esc(helpText)}</p>
-    <button class="btn ghost" id="vimQuit">Abandonner (clic)</button></div>`;
-  ui.root.append(scr);
-  const text = scr.querySelector('#vimText'), status = scr.querySelector('#vimStatus');
-  let mode = 'insert', cmd = '';
-  const helpT = setTimeout(() => { scr.querySelector('#vimHelp').hidden = false; }, 30000);
-  const done = (ok) => { clearTimeout(helpT); removeEventListener('keydown', onKey, true); scr.remove(); cb(ok); };
-  function onKey(e) {
-    e.preventDefault(); e.stopPropagation();
-    if (e.key === 'Escape') { mode = 'normal'; cmd = ''; status.textContent = ''; return; }
-    if (mode === 'insert') {
-      if (e.key.length === 1) text.textContent += e.key;
-      else if (e.key === 'Enter') text.textContent += '\n';
-      else if (e.key === 'Backspace') text.textContent = text.textContent.slice(0, -1);
-      return;
-    }
-    if (mode === 'normal') {
-      if (e.key === 'i') { mode = 'insert'; status.textContent = '-- INSERTION --'; }
-      else if (e.key === ':') { mode = 'cmd'; cmd = ''; status.textContent = ':'; }
-      return;
-    }
-    if (e.key === 'Enter') {
-      if (cmd === 'q!' || cmd === 'wq' || cmd === 'x' || cmd === 'wq!') { done(true); return; }
-      status.textContent = cmd === 'q' ? 'E37: Aucune écriture depuis la dernière modification (ajoutez ! pour passer outre)' : `E492: Pas une commande de l’éditeur : ${cmd}`;
-      mode = 'normal'; return;
-    }
-    if (e.key === 'Backspace') cmd = cmd.slice(0, -1);
-    else if (e.key.length === 1) cmd += e.key;
-    status.textContent = ':' + cmd;
-  }
-  addEventListener('keydown', onKey, true);
-  scr.querySelector('#vimQuit').onclick = () => done(false);
-}
-
 // --- Borne d'arcade : le Lasergame dans une iframe plein écran.
 export function openArcade(pseudo, cb) {
   const base = import.meta.env.BASE_URL || './';
