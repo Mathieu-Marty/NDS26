@@ -4,17 +4,23 @@ import { ui } from './ui.js';
 
 // Visite automatique : Espace = étape suivante, le joueur suit un rail
 // vers chaque expo, terminal, Fragment, puis le comptoir.
-export function createAutoVisit({ world, player, rig, game, interact }) {
+export function createAutoVisit({ world, player, rig, game, interact, rage }) {
   const auto = { path: null, seg: 0, stop: null };
+  const find = (r, kind, extra = () => true) => world.interactables.find((it) => it.room === r.index && it.kind === kind && extra(it));
   function nextStop() {
-    for (const r of world.rooms) {
-      if (r.index > 0 && world.doors[r.index - 1].locked) break;
-      const ex = world.interactables.find((it) => it.room === r.index && it.kind === 'exhibit' && !game.seen.has(it.data.id));
+    for (const r of world.rooms.slice(game.room)) {
+      if (r.index > game.room && world.doors[r.index - 1].locked) break;
+      const d = ROOMS[r.index];
+      const ex = find(r, 'exhibit', (it) => !game.seen.has(it.data.id));
       if (ex) return ex;
+      if (d.anomalies && !game.flags.loop) return find(r, 'anomaly', (it) => it.good);
       const t = r.terminals && r.terminals.find((x) => !x.raged);
       if (t) return t;
+      if (d.arcade && !game.flags.arcade) return find(r, 'arcade');
       if (r.fragment && r.fragment.active && !game.fragments.has(r.index)) return r.fragment;
-      if (ROOMS[r.index].counter && !game.certificate) return world.interactables.find((it) => it.kind === 'counter');
+      if (d.vim && !game.flags.vim) return r.vim;
+      if (d.cornell && !game.flags.ending) return { kind: 'cornellRage', pos: r.toWorld([0, -1]), stand: r.toWorld([0, 1]), room: r.index };
+      if (d.counter && !game.certificate) return find(r, 'counter');
     }
     return null;
   }
@@ -37,7 +43,7 @@ export function createAutoVisit({ world, player, rig, game, interact }) {
       const stop = auto.stop; auto.path = null;
       player.facing = Math.atan2(stop.pos.x - p.x, stop.pos.z - p.z);
       rig.yaw = player.facing + Math.PI;
-      interact(stop);
+      if (stop.kind === 'cornellRage') { rage(null); setTimeout(() => rage(null), 1500); setTimeout(() => rage(null), 3000); } else interact(stop);
       return true;
     }
     const to = new THREE.Vector3(b.x - p.x, 0, b.z - p.z), dist = to.length(), speed = 6;

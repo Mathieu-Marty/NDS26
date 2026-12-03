@@ -22,6 +22,7 @@ export function openMenu({ onClose, onTextMode }) {
     <fieldset><legend>Visite</legend>
       ${check('autoVisit', 'Mode visite automatique (Espace = étape suivante)')}
       ${check('colorLoss', 'Perte de couleur progressive (souvenirs qui s’effacent)')}
+      ${check('calm', 'Mode moins pesant (pas de grésillement, pas de bourdonnement)')}
       <div class="row"><button class="btn ghost" id="textBtn">Ouvrir le mode texte (lecteur d’écran)</button></div>
     </fieldset>
     <fieldset><legend>Son et voix</legend>

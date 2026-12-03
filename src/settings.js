@@ -1,7 +1,7 @@
 const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DEFAULTS = {
   subtitles: true, voice: true, reducedMotion: reduce, contrast: false, textScale: 1,
-  colorLoss: true, quality: 'high', music: 0.5, sfx: 0.7, mute: false, autoVisit: false,
+  colorLoss: true, quality: 'high', music: 0.5, sfx: 0.7, mute: false, autoVisit: false, calm: false,
 };
 
 function load() {

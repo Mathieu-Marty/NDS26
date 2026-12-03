@@ -1,18 +1,18 @@
 import './style.css';
 import * as THREE from 'three';
 import { ROOMS } from './data/rooms.js';
+import { SCRIPT, MARIANNE_VOICE } from './data/script.js';
 import { buildWorld } from './world.js';
 import { Input, Player, CameraRig } from './player.js';
 import { Guide, PathLights } from './guide.js';
 import { ui } from './ui.js';
-import { settings } from './settings.js';
+import { settings, onSetting } from './settings.js';
 import { audio } from './audio.js';
-import { makeLabel } from './props.js';
-import { RANTS } from './data/rooms.js';
 import { showIntro, showShop } from './screens.js';
 import { openMenu } from './a11y.js';
 import { createAutoVisit } from './autovisit.js';
-import { onSetting } from './settings.js';
+import { createStory } from './story.js';
+import { createAtmosphere } from './atmosphere.js';
 
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -38,50 +38,34 @@ const player = new Player(scene);
 const rig = new CameraRig(camera);
 const guide = new Guide(scene, world, ui);
 const path = new PathLights(scene);
+const atmosphere = createAtmosphere(world);
 guide.load();
 function teleport(v) { player.teleport(v); rig.snap(v.clone().setY(v.y + 1.5)); }
 teleport(new THREE.Vector3(0, 0, -4));
 
-const TOTAL = world.rooms.filter((r) => r.fragment).length;
-const game = { fragments: new Set(), rages: 0, certificate: false, seen: new Set(), room: 0, conformity: 100, pseudo: '', prompt: '' };
+const game = {
+  fragments: new Set(), seen: new Set(), restored: new Set(), flags: {},
+  rages: 0, cornellRage: 0, arcadeTries: 0, suzannes: 0, certificate: false,
+  room: 0, conformity: 100, pseudo: '', prompt: '', startTime: 0,
+};
 let state = 'intro';
-if (import.meta.env.DEV) window.__mv = { world, player, rig, guide, game, THREE, teleport, collect: (i) => collect(i) };
-
-function objective() {
-  for (const r of world.rooms) {
-    if (game.fragments.has(r.index)) continue;
-    if (r.terminals && game.rages < 3) return { text: ROOMS[r.index].objective, target: r.terminals.find((t) => !t.raged).pos };
-    if (r.fragment && !game.fragments.has(r.index)) return { text: ROOMS[r.index].objective, target: r.fragment.pos };
-  }
-  const shop = world.rooms[world.rooms.length - 1];
-  if (!game.certificate) return { text: ROOMS[shop.index].objective, target: shop.toWorld(ROOMS[shop.index].counter.pos) };
-  return { text: 'Revisiter librement le musée', target: null };
-}
+const setState = (s) => { state = s; };
+const story = createStory({ world, player, guide, ui, audio, game, setState, teleport });
+const TOTAL = story.TOTAL;
+const EXHIBITS = world.interactables.filter((it) => it.kind === 'exhibit').length;
+if (import.meta.env.DEV) window.__mv = { world, player, rig, guide, game, story, THREE, teleport };
 
 // --- Interactions
 let near = null;
 function findNear(p) {
   let best = null, bd = Infinity;
   for (const it of world.interactables) {
-    if (it.passive || (it.kind === 'fragment' && !it.active) || (it.kind === 'terminal' && it.raged)) continue;
+    if (it.passive || it.active === false || (it.kind === 'terminal' && it.raged)) continue;
     const d = Math.hypot(it.pos.x - p.x, it.pos.z - p.z);
-    const r = it.kind === 'exhibit' || it.kind === 'jukebox' || it.kind === 'counter' ? 2.8 : 2.2;
+    const r = ['exhibit', 'jukebox', 'counter', 'arcade'].includes(it.kind) ? 2.8 : 2.2;
     if (d < r && d < bd) { best = it; bd = d; }
   }
   return best;
-}
-
-function interact(it) {
-  if (it.kind === 'exhibit') { game.seen.add(it.data.id); ui.showPanel(it.data, it.room); }
-  else if (it.kind === 'jukebox') ui.showInfo('♪ ' + it.data.title, it.data.lines);
-  else if (it.kind === 'fragment') collect(it.room);
-  else if (it.kind === 'terminal') rage(it);
-  else if (it.kind === 'counter') openShop();
-  else if (it.kind === 'wizz') {
-    audio.sfx('wizz'); ui.effect('shake'); ui.toast('WIZZ !', 900);
-  } else if (it.kind === 'npc') {
-    ui.say(it.data.text, it.data.lines[it.step++ % it.data.lines.length], { pitch: 0.9 });
-  }
 }
 
 // Easter eggs passifs (on marche dessus / on s'approche).
@@ -105,56 +89,24 @@ function passiveEggs(p) {
   }
 }
 
-// --- R : râler. Une mécanique à part entière.
-const MARIANNE = { pitch: 0.4, rate: 0.85 };
-function rage(target = near) {
-  player.rage = 0.8;
-  audio.sfx('rage');
-  const terminal = target && target.kind === 'terminal' && !target.raged ? target : null;
-  if (terminal) {
-    terminal.raged = true;
-    game.rages++;
-    terminal.screen.material = makeLabel('RÂLE NON RECONNU\nVeuillez reformuler\nvotre mécontentement.', { w: 0.9, h: 0.6, title: 'ERREUR ' + (400 + game.rages), accent: '#e74c3c', fg: '#ffcdd2' }).material;
-    audio.sfx('glitch'); ui.effect('glitch');
-    const left = 3 - game.rages;
-    if (left > 0) ui.say('M.A.R.I.A.N.N.E.', `Erreur ${400 + game.rages}. Râle non reconnu. ${left} ${left > 1 ? 'terminaux restants' : 'terminal restant'}.`, MARIANNE);
-    else {
-      ui.say('M.A.R.I.A.N.N.E.', 'Je… ne… comprends… pas. Le second degré n’est pas dans mes données. Ouverture… de… la… porte.', MARIANNE);
-      world.showFragment(3);
-      setTimeout(() => { audio.sfx('glitch'); ui.effect('glitch'); ui.toast('M.A.R.I.A.N.N.E. a planté. Un Fragment apparaît !'); }, 1200);
-    }
-    return;
-  }
-  const line = RANTS[(Math.random() * RANTS.length) | 0];
-  ui.say('Vous', line, { pitch: 1, rate: 1.1 });
-  if (game.room === 3 && game.rages < 3) { game.conformity = Math.max(0, game.conformity - 8); }
-  if (game.room === 4) setTimeout(() => ui.toast('Le Râleur Quantique vous remercie : +3 kWh ⚡'), 900);
-}
+const fmtTime = (s) => `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).padStart(2, '0')} s`;
+const uuid = () => ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, (c) => (c ^ (Math.random() * 16) >> (c / 4)).toString(16));
 
-// --- Salle 3 : Indice de Conformité (baisse quand on fait des trucs humains).
-function conformity(dt) {
-  if (game.room !== 3) { ui.meter(null); return; }
-  if (player.jumped) game.conformity -= 4;
-  if (player.running) game.conformity -= dt * 3;
-  if (game.dancing) game.conformity -= dt * 6;
-  game.conformity = Math.min(100, Math.max(0, game.conformity + dt * 0.8));
-  if (game.conformity < 30 && !game.lowWarned) {
-    game.lowWarned = true;
-    ui.say('M.A.R.I.A.N.N.E.', 'Indice de conformité critique. Vous êtes… très humain. Ce n’est pas un compliment.', MARIANNE);
-  }
-  ui.meter(game.conformity);
-}
-
-// --- Boutique et certificat.
-function openShop() {
+game.openShop = () => {
   game.certificate = true;
   state = 'pause';
   audio.sfx('win');
-  showShop({ pseudo: game.pseudo, prompt: game.prompt, fragments: game.fragments.size, total: TOTAL, seen: game.seen.size }, () => {
+  const ending = game.flags.ending;
+  showShop({
+    pseudo: game.pseudo, prompt: game.prompt, fragments: game.fragments.size, total: TOTAL, seen: game.seen.size,
+    restored: game.restored.size, suzannes: game.suzannes, ending, endingTitle: ending ? SCRIPT.endings[ending].title : '',
+    time: fmtTime((performance.now() - game.startTime) / 1000), uuid: game.uuid || (game.uuid = uuid()),
+  }, () => {
     state = 'museum';
-    ui.say('PIXEL', 'Le musée reste ouvert. Revisitez librement, et n’oubliez pas de râler un peu.');
+    story.freeRoam();
+    ui.say('PIXEL', 'Le musée reste ouvert, toutes portes ouvertes. Revisitez librement, et n’oubliez pas de râler un peu.');
   });
-}
+};
 
 // --- Code Konami : Mode Baguette.
 const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
@@ -170,39 +122,20 @@ addEventListener('keydown', (e) => {
   }
 });
 
-function collect(roomIdx) {
-  const f = world.rooms[roomIdx].fragment;
-  if (!f || !f.active || game.fragments.has(roomIdx)) return;
-  game.fragments.add(roomIdx);
-  f.active = f.mesh.visible = f.light.visible = false;
-  memory.value = memory.target();
-  audio.sfx('fragment');
-  ui.toast(`Fragment de mémoire retrouvé ! (${game.fragments.size}/${TOTAL})`);
-  if (world.openDoor(roomIdx)) setTimeout(() => { audio.sfx('door'); ui.toast('Une porte s’ouvre…'); }, 1500);
+const auto = createAutoVisit({ world, player, rig, game, interact: story.interact, rage: story.rage });
+
+// --- Pause / menu accessibilité (Échap), pause auto si l'onglet perd le focus.
+function pause() {
+  if (state !== 'museum') return;
+  state = 'pause';
+  openMenu({ onClose: () => { state = 'museum'; canvas.focus?.(); } });
 }
-
-// --- Souvenirs qui s'effacent : grayscale CSS sur le canvas uniquement.
-const memory = {
-  value: 0.1,
-  applied: '',
-  target: () => 0.1 + 0.9 * (game.fragments.size / TOTAL),
-  update(dt) {
-    const t = this.target();
-    this.value = settings.colorLoss ? Math.max(Math.max(0.05, t - 0.15), this.value - dt * 0.002) : t;
-    const g = (1 - this.value).toFixed(3);
-    if (g !== this.applied) { canvas.style.filter = `grayscale(${g})`; this.applied = g; }
-  },
-};
-
-const auto = createAutoVisit({ world, player, rig, game, interact });
-
-// --- Pause / menu accessibilité (Échap).
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || state !== 'museum') return;
   if (ui.panelOpen) { ui.closePanel(); return; }
-  state = 'pause';
-  openMenu({ onClose: () => { state = 'museum'; canvas.focus?.(); } });
+  pause();
 });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
 function applyQuality() {
   const high = settings.quality === 'high';
@@ -225,11 +158,14 @@ let time = 0, routeT = 0, stepT = 0;
 for (const ev of ['keydown', 'pointerdown']) addEventListener(ev, () => audio.init(), { once: true });
 ui.hud({ room: 0, objective: '…', fragments: 0, total: TOTAL, seen: game.seen });
 showIntro(({ pseudo, prompt }) => {
-  game.pseudo = pseudo; game.prompt = prompt;
+  game.pseudo = pseudo; game.prompt = prompt; game.startTime = performance.now();
+  for (const it of world.interactables) if (it.kind === 'postit') it.sign(prompt);
   audio.init();
   state = 'museum';
   canvas.focus?.();
+  setTimeout(() => ui.say('M.A.R.I.A.N.N.E.', SCRIPT.welcome, MARIANNE_VOICE), 4500);
 });
+
 renderer.setAnimationLoop((now) => {
   timer.update(now);
   const dt = Math.min(timer.getDelta(), 0.05);
@@ -244,9 +180,9 @@ renderer.setAnimationLoop((now) => {
   input.enabled = !ui.panelOpen;
   if (input.hit('KeyE')) {
     if (ui.panelOpen) ui.closePanel();
-    else if (near) interact(near);
+    else if (near) story.interact(near);
   }
-  if (input.hit('KeyR') && !ui.panelOpen) rage();
+  if (input.hit('KeyR') && !ui.panelOpen) story.rage(near);
   if (input.hit('KeyG')) guide.toggle();
   if (input.hit('Tab')) ui.notebookOpen = !ui.notebookOpen;
 
@@ -257,21 +193,26 @@ renderer.setAnimationLoop((now) => {
   sun.position.set(p.x + 6, p.y + 14, p.z + 4);
   sun.target.position.copy(p);
   const room = world.roomIndexAt(p.z);
-  if (room !== game.room) { game.room = room; audio.setStyle(ROOMS[room].music); }
+  if (room !== game.room) { const prev = game.room; game.room = room; audio.setStyle(ROOMS[room].music); story.onRoomChange(prev, room); }
   if (player.jumped) audio.sfx('jump');
   stepT -= dt;
   if (player.onFloor && player.moving && stepT <= 0) { audio.sfx('step'); stepT = player.running ? 0.28 : 0.4; }
   passiveEggs(p);
-  conformity(dt);
+  story.conformity(dt);
+  story.doorWarnings(p);
   guide.update(dt, p, game);
   world.update(time, dt);
+  const tension = game.restored.size / Math.max(1, EXHIBITS) * (game.flags.ending === 'humaine' ? 0 : 1);
+  atmosphere.update(dt, p, game.room, tension);
+  audio.setHum(ROOMS[game.room].fiction ? 0.6 + tension : 0.3 + tension);
 
   near = ui.panelOpen ? null : findNear(p);
   if (near) ui.hint(near.label, near.kind === 'terminal' ? 'R' : 'E');
   else ui.hint(settings.autoVisit && !auto.moving && !ui.panelOpen ? 'Étape suivante de la visite' : null, 'Espace');
-  memory.update(dt);
+  if (near && near.data && near.data.model === 'minitel' && !game.flags.minitelBip) { game.flags.minitelBip = true; audio.sfx('minitel'); }
+  story.memory.update(dt, canvas);
 
-  const obj = objective();
+  const obj = story.objective();
   routeT -= dt;
   if (routeT <= 0) { routeT = 0.3; path.setRoute(obj.target ? world.route(p, obj.target) : []); }
   path.update(time);

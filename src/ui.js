@@ -29,7 +29,7 @@ export const ui = {
     const frags = '◆'.repeat(fragments) + '◇'.repeat(total - fragments);
     let html = `<h1>MÉMOIRE VIVE</h1><div class="room">${esc(r.name)}</div><div class="years">${esc(r.years)}</div>`;
     if (r.fiction) html += '<div class="fiction">🔮 Souvenir du futur (fiction)</div>';
-    html += `<div class="obj" aria-live="polite">${esc(objective)}</div><div class="frags" aria-label="Fragments : ${fragments} sur ${total}">${frags}</div>`;
+    html += `<div class="obj" aria-live="polite">${esc(objective)}</div><div class="frags" aria-label="Disquettes : ${fragments} sur ${total}">${frags}</div>`;
     html += '<div class="keys"><kbd>Tab</kbd> carnet · <kbd>Échap</kbd> menu ♿</div>';
     if (this.notebookOpen) {
       html += '<div id="notebook">';
@@ -82,6 +82,7 @@ export const ui = {
       : '<p><span class="badge">🔮 Souvenir du futur (fiction)</span></p>';
     panel.innerHTML = `<div class="year">${esc(ex.year)}</div><h2 id="panelTitle">${esc(ex.title)}</h2>
       ${r.fiction ? '<span class="badge">🔮 Souvenir du futur (fiction)</span>' : ''}
+      ${ex.names ? `<p class="names">Contributeurs restaurés : <b>${esc(ex.names)}</b></p>` : ''}
       <p>${esc(ex.text)}</p><p class="fun">${esc(ex.fun)}</p>${src}
       <div class="actions"><button class="btn" id="panelClose">Fermer (E)</button></div>`;
     panel.hidden = false;

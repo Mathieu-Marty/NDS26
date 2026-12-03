@@ -49,6 +49,7 @@ kbd { background: #2b2b3a; border: 1px solid #555; border-bottom-width: 3px; bor
 #panel .year { color: var(--accent); font-weight: 700; letter-spacing: 0.1em; }
 #panel h2 { margin: 0.2rem 0 0.6rem; font-size: 1.4rem; }
 #panel .badge { display: inline-block; background: #4a2d73; color: #e5d4ff; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.8rem; }
+#panel .names { color: #8fe3a0; }
 #panel .fun { border-left: 3px solid var(--accent); padding-left: 0.7rem; color: #ffe9a6; font-style: italic; }
 #panel a { color: var(--focus); }
 #panel .actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; flex-wrap: wrap; }
@@ -82,3 +83,14 @@ kbd { background: #2b2b3a; border: 1px solid #555; border-bottom-width: 3px; bor
 body.reduced .shake, body.reduced .glitch { animation: none; }
 body.contrast { --bg: #000; --fg: #fff; --muted: #fff; --accent: #ffff00; }
 body.contrast .box { border: 2px solid #fff; }
+
+/* Terminal :q! et borne d'arcade */
+#vim { background: rgba(0, 0, 0, 0.96); }
+.vimbox { width: min(760px, 100%); font-family: 'Cascadia Mono', Consolas, monospace; color: #d0d0d0; }
+.vimbox pre { margin: 0; white-space: pre-wrap; font-size: 1.05rem; }
+.vimbox .tilde { color: #4a6ee0; }
+.vimstatus { border-top: 1px solid #444; margin-top: 0.5rem; padding-top: 0.3rem; min-height: 1.4em; color: #fff; }
+.vimhelp { background: #ffe873; color: #222; padding: 0.4rem 0.6rem; transform: rotate(-1.5deg); display: inline-block; }
+#arcadeFrame { padding: 0; background: #000; }
+#arcadeFrame iframe { width: 100%; height: 100%; border: 0; }
+#arcadeFrame #arcadeQuit { position: absolute; top: 10px; right: 10px; }

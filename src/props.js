@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { EXTRA } from './props2.js';
 
 const matCache = new Map();
 export function mat(color, emissive = 0) {
@@ -265,7 +266,7 @@ const BUILDERS = {
 };
 
 export function buildProp(name) {
-  const fn = BUILDERS[name];
+  const fn = BUILDERS[name] || EXTRA[name];
   return fn ? fn() : m(new THREE.IcosahedronGeometry(0.35, 0), '#ffffff', 0, 0.5, 0);
 }
 export const propMaterial = mat;
