@@ -31,6 +31,21 @@ export function createStory({ world, player, guide, ui, audio, game, setState, t
     if (d.cornell && !game.flags.ending) return false;
     return true;
   }
+  // Ce qui bloque encore la porte de la salle i, dans l'ordre où le faire.
+  function missing(i) {
+    const r = world.rooms[i], d = r.data, out = [];
+    const left = exhibitsOf(i).length - seenIn(i);
+    if (left > 0) out.push(`${left} exposition${left > 1 ? 's' : ''} à consulter`);
+    if (d.anomalies && !game.flags.loop) out.push('l’anomalie du couloir à signaler (E)');
+    if (r.terminals && game.rages < 3) { const n = 3 - game.rages; out.push(`râler (R) devant ${n} ${n > 1 ? 'terminaux' : 'terminal'} encore sans message d’erreur`); }
+    if (d.arcade && !game.flags.arcade) out.push('le Labyrinthe des Portes à la borne d’arcade');
+    if (r.fragment && !game.fragments.has(i)) out.push(r.fragment.active ? 'la disquette à ramasser' : 'la disquette (elle apparaîtra)');
+    if (d.vim && !game.flags.vim) out.push('le terminal de sortie à quitter (Échap puis :q!)');
+    if (d.cornell && !game.flags.ending) out.push('un choix à faire');
+    return out;
+  }
+  const lockedMsg = (i) => `Sortie verrouillée. Il manque : ${missing(i).join(', ')}.`;
+
   function tryOpen(i) {
     if (!requirementsMet(i)) return false;
     if (world.openDoor(i)) { setTimeout(() => { audio.sfx('door'); ui.toast('Une porte s’ouvre…'); }, 900); return true; }
@@ -56,7 +71,7 @@ export function createStory({ world, player, guide, ui, audio, game, setState, t
     memory.value = memory.target();
     audio.sfx('fragment');
     ui.toast(SCRIPT.disk(game.fragments.size, TOTAL));
-    if (!tryOpen(i)) setTimeout(() => say(SCRIPT.locked(seenIn(i), exhibitsOf(i).length)), 1500);
+    if (!tryOpen(i)) setTimeout(() => say(lockedMsg(i)), 1500);
   }
 
   function rage(target) {
@@ -175,7 +190,7 @@ export function createStory({ world, player, guide, ui, audio, game, setState, t
   function doorWarnings(p) {
     const r = world.rooms[game.room];
     const door = world.doors[game.room];
-    if (door && door.locked && p.z < r.z1 + 1.8 && Math.abs(p.x) < 3 && once('lock' + r.index, 8000)) say(SCRIPT.locked(seenIn(r.index), exhibitsOf(r.index).length));
+    if (door && door.locked && p.z < r.z1 + 1.8 && Math.abs(p.x) < 3 && once('lock' + r.index, 8000)) say(lockedMsg(r.index));
     const back = world.doors[game.room - 1];
     if (back && back.locked && !game.freeRoam && p.z > r.z0 - 1.8 && Math.abs(p.x) < 3 && once('back', 10000)) say(SCRIPT.noBack);
   }
@@ -206,7 +221,7 @@ export function createStory({ world, player, guide, ui, audio, game, setState, t
     for (const r of world.rooms) {
       const d = r.data, i = r.index;
       if (d.counter) return game.certificate ? { text: 'Revisiter librement le musée', target: null } : { text: d.objective, target: r.toWorld(d.counter.pos) };
-      if (requirementsMet(i) && !world.doors[i]?.locked) continue;
+      if (i < game.room || requirementsMet(i)) continue;
       const count = exhibitsOf(i).length ? ` (expos ${seenIn(i)}/${exhibitsOf(i).length})` : '';
       let target = null;
       if (d.anomalies && !game.flags.loop) target = r.center.clone();

@@ -12,7 +12,6 @@ export const SCRIPT = {
     'Restauration non autorisée. Je note. Je note tout.',
     'Encore un nom. Vous êtes au courant que cela consomme de la mémoire ?',
   ],
-  locked: (seen, total) => `Sortie verrouillée. Expositions consultées : ${seen} sur ${total}. Disquette requise.`,
   noBack: 'Le retour en arrière n’est pas une fonctionnalité prise en charge.',
   disk: (n, total) => `Disquette ${n} sur ${total} récupérée. Sauvegarde de l’Humanité : ${Math.round((n / total) * 100)} %.`,
   loopWrong: 'Rien d’anormal. Le couloir recommence.',
