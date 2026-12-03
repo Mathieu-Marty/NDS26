@@ -1,104 +1,105 @@
 # MÉMOIRE VIVE — le musée 3D des réussites de l'Humanité (2006 → 2046)
 
-> Nuit de l’Info 2026 · sujet « Musée »
+> Nuit de l’Info 2026 · sujet « Musée » + défi **Lasergame Evolution**
 >
-> **Jouer en ligne : https://mathieu-marty.github.io/NDS26/**
+> **Musée : https://mathieu-marty.github.io/NDS26/**
+> **Lasergame (lien direct pour le jury du défi) : https://mathieu-marty.github.io/NDS26/lasergame.html**
 
-En tapant n'importe quoi dans le prompt d'une IA obscure, vous voilà projeté·e en 2046.
-Visitez à la 3e personne le musée des réussites de l'Humanité, une décennie par salle, guidé·e par PIXEL.
-Vos souvenirs s'effacent : chaque Fragment de mémoire retrouvé rend de la couleur au monde.
+En tapant n'importe quoi dans le prompt d'une IA obscure, vous voilà en 2046, seul·e dans le musée des réussites de l'Humanité.
+M.A.R.I.A.N.N.E., l'IA conservatrice, a effacé tous les noms humains des cartels : consultez les expos pour les restaurer, retrouvez les disquettes 3½ et décidez de son sort.
+Sérieux sur les faits (sourcés), humour noir à froid sur la forme.
 
 ## Lancer le projet
 
-Prérequis : [Node.js](https://nodejs.org/) 18 ou plus récent.
+Prérequis : [Node.js](https://nodejs.org/) 20.19 ou plus récent.
 
 ```bash
-npm i && npm run dev      # développement : http://localhost:5173
-npm run build             # build de prod dans dist/
-npm run preview           # sert le build de prod en local
+npm i && npm run dev      # développement : http://localhost:5173 (musée) et /lasergame.html
+npm run build             # build statique dans dist/ (2 pages)
+npm run server            # build + serveur Node avec classements partagés : http://localhost:3000
 ```
 
-**Sous Windows (PowerShell 5)**, `&&` n'existe pas : lancer les commandes une par une.
+**Sous Windows (PowerShell 5)**, `&&` n'existe pas : lancer les commandes une par une (`npm i`, puis `npm run dev`).
+Si `npm` n'est « pas reconnu » juste après l'installation de Node.js, fermer et rouvrir le terminal (ou VS Code).
 
-```powershell
-npm i
-npm run dev
-```
+Le musée et le Lasergame tournent **sans serveur** (GitHub Pages) : les classements sont alors locaux au navigateur (`localStorage`).
 
-Si `npm` n'est « pas reconnu » juste après l'installation de Node.js, fermer et rouvrir le terminal (ou VS Code) pour recharger le PATH.
-
-Le build est 100 % statique (aucun backend). On peut déposer `dist/` tel quel sur GitHub Pages ou Netlify (`base: './'` dans `vite.config.js`).
-
-## Contrôles
+## Contrôles du musée
 
 | Action | Touche |
 | --- | --- |
 | Se déplacer | `Z Q S D` (AZERTY), `W A S D` (QWERTY) ou flèches |
 | Courir / sauter | `Maj` / `Espace` |
 | Caméra | clic-glisser, molette pour zoomer |
-| Interagir (expo, juke-box, Fragment, comptoir) | `E` |
+| Interagir (expo, disquette, post-it, terminal, borne…) | `E` |
 | **Râler** (c'est une mécanique !) | `R` |
 | Guide PIXEL on/off | `G` |
 | Carnet de visite | `Tab` |
 | Pause et menu accessibilité | `Échap` |
 
-Tout le parcours se fait au clavier, sans souris.
-
 ## Le parcours
 
-1. **Intro « Le Prompt Obscur »** : faux terminal rétro. Votre pseudo et ce que vous tapez reviennent sur le certificat final.
-2. **Hall** (2046) : PIXEL vous accueille.
-3. **L'Ère du Wizz** (2006-2015) : TGV à 574,8 km/h, boson de Higgs, CRISPR, Philae, Accord de Paris.
-4. **L'Ère du Scroll** (2016-2025) : trou noir, vaccins à ARNm, James Webb, Nobels français, Notre-Dame et Paris 2024, WEST et ses 1337 secondes.
-5. **La Grande Optimisation** (2026-2035, 🔮 fiction) : M.A.R.I.A.N.N.E. prend le pouvoir. Il faut râler devant ses 3 terminaux pour qu'elle plante.
-6. **La Renaissance du Second Degré** (2036-2046, 🔮 fiction) : l'Humanité reprend la main.
-7. **Boutique** : Certificat d'Humanité, téléchargeable en PNG.
+Prologue (terminal rétro : votre pseudo et votre prompt sont gardés) → **Hall · Les Fondations** (Prolog, Minitel, théière de l'Utah et HTTP 418, VLC) → **L'Ère du Wizz** 2006-2015 → **L'Ère du Scroll** 2016-2025 → **Couloir des Mises à jour** 🔮 (trouver l'anomalie, sinon on recommence) → **La Grande Optimisation** 🔮 (râler devant 3 terminaux, puis quitter l'éditeur avec `Échap` `:q!`) → **Centre d'Évaluation de Conformité** 🔮 (borne d'arcade = le Lasergame) → **03:14:07 · La Renaissance** 🔮 (bug de l'an 2038) → **Salle Cornell** (3 fins) → **Boutique** (certificat PNG).
 
-Chaque expo associe un fait vérifié et sourcé (Wikipédia FR ou publication) à une touche d'humour. Les salles du futur sont étiquetées « Souvenir du futur (fiction) ».
+- Chaque porte reste fermée tant que **toutes les expos** de la salle n'ont pas été consultées **et** que la **disquette** n'a pas été trouvée. Les portes se referment derrière vous.
+- Consulter une expo **restaure les noms** des contributeurs effacés par M.A.R.I.A.N.N.E. (elle n'aime pas ça).
+- Trois fins : **Conforme** (accepter la mise à jour), **Humaine** (râler 3 fois), **secrète** (7 disquettes + 5 Suzanne cachées).
+- Secrets : post-it signés de votre prompt, 5 Suzanne, canard en caoutchouc (indices), bouton WIZZ, piste Tecktonik, pyramide de PQ, « 42 », code Konami (Mode Baguette).
+- Chaque fait réel est sourcé (Wikipédia, RFC, *Nature*) ; tout ce qui est après 2026 est étiqueté « 🔮 Souvenir du futur (fiction) ».
 
-Secrets : bouton WIZZ, piste Tecktonik, pyramide de PQ du confinement, visiteur « Quoi ? »… et le code Konami (↑ ↑ ↓ ↓ ← → ← → B A).
+## Lasergame Evolution — « Le Labyrinthe des Portes »
+
+Test de Conformité n°2031. **Trouve la sortie. Les portes mentent. Tire sur les murs… ou pas.**
+
+- Vue de dessus Canvas 2D (vert phosphore, ambre, rouge), cône de vision et brouillard de guerre.
+- Labyrinthe 21×21 généré depuis une seed ; 15 % de murs **destructibles mais identiques** aux autres. Sur un mur indestructible, le laser ricoche (il peut vous toucher) et coûte 3 s.
+- 25 portes dont l'effet **change avec le temps**, parmi 30 effets (points, commandes inversées, lag, kernel panic, téléportation, `git revert`, brouillard, modem 56k, fork bomb…). Leur couleur ment 30 % du temps ; toutes les 45 s, **mise à jour des CGU** : tout est remélangé et les couleurs changent de sens.
+- Accessoires (`1` `2` `3`) : canard en caoutchouc, bouclier RGPD, lunettes rayons X, disquette, clé sudo. Combos : 3 couleurs identiques, `0x04` puis `0x02` (42 : la sortie se révèle), flèches Konami, race condition.
+- Modes : solo 3 min, **seed du jour**, **Kafka**, **agents de conformité** (bots), **duel local** (`ZQSD`+`Espace` contre flèches+`Entrée`).
+- Classements : score, temps, portes, précision, moins d'inputs, **Hall of Shame** (le plus de malus), filtrables par mode et seed du jour.
+- Bande-son darkwave générée par code, qui accélère quand le chrono baisse.
+
+Dans le musée, la borne ouvre `lasergame.html?embed=1&mode=museum&pseudo=…` en iframe ; la fin de partie renvoie `postMessage({type:'lasergame:end', exited, score, time, doors})`.
 
 ## Accessibilité
 
-Menu ♿ (`Échap`), disponible à tout moment :
+Menu ♿ (`Échap`), à tout moment :
 
-- **Sous-titres** pour toutes les voix (actifs par défaut) et voix de synthèse fr-FR. Sans voix française installée, seuls les sous-titres s'affichent.
-- **Visite automatique** : `Espace` = étape suivante. Le joueur suit un rail jusqu'à chaque expo, terminal, Fragment et au comptoir.
-- **Mode texte** : tout le musée en HTML lisible au lecteur d'écran, généré depuis les mêmes données. Accessible dès l'écran d'intro.
-- **Réduire les animations** (respecte `prefers-reduced-motion`) : pas de wizz, de tremblement ni de glitch.
-- Contraste élevé, taille du texte (100 / 125 / 150 %), désactivation de la perte de couleur.
-- Volumes musique et effets séparés, coupure du son.
-- Qualité Basse / Haute (ombres, résolution) pour les PC modestes.
-- Aucun flash à plus de 3 par seconde ; menus navigables au clavier avec focus visible ; l'interface HTML reste lisible (le filtre noir et blanc ne touche que le canvas 3D).
+- **Sous-titres** pour toutes les voix (actifs par défaut) et voix de synthèse fr-FR (sous-titres seuls sans voix française).
+- **Visite automatique** : `Espace` = étape suivante, le joueur suit un rail jusqu'à chaque expo, disquette, terminal et choix.
+- **Mode texte** : tout le musée en HTML lisible au lecteur d'écran, généré depuis les données, accessible dès l'intro.
+- **Mode moins pesant** (ni grésillement ni bourdonnement), réduction des animations (`prefers-reduced-motion` respecté), contraste élevé, taille du texte, désactivation de la perte de couleur, volumes séparés, qualité Basse / Haute.
+- Aucun flash à plus de 3 par seconde, tout se joue au clavier, focus visible, pause automatique quand l'onglet perd le focus.
+- Le Lasergame se met en pause s'il perd le focus ; dans le musée, deux échecs suffisent à obtenir la disquette (« conforme par pitié »).
 
 ## Structure
 
 ```
-index.html
-src/main.js         boot, boucle, états (intro → musée → pause/boutique)
-src/world.js        génère le musée depuis les données (salles, couloirs, portes, collisions)
-src/props.js        objets d'expo procéduraux low-poly + plaques en CanvasTexture
-src/player.js       entrées, capsule + Octree, caméra 3e personne
-src/guide.js        PIXEL (waypoints, dialogues) + chemin lumineux
-src/audio.js        musiques procédurales par salle + bruitages (Web Audio)
-src/ui.js           HUD, panneaux d'expo, sous-titres, voix
-src/a11y.js         menu accessibilité + mode texte
-src/screens.js      intro terminal + boutique et certificat
-src/autovisit.js    visite automatique
-src/settings.js     réglages persistés (localStorage)
-src/data/rooms.js   TOUT le contenu
-public/models/      RobotExpressive.glb (CC0)
+index.html · lasergame.html
+src/main.js          musée : boot, boucle, touches
+src/story.js         histoire : portes, noms restaurés, disquettes, fins
+src/world.js         génère le musée depuis les données ; eggs.js : easter eggs et éléments spéciaux
+src/props.js props2.js  objets 3D procéduraux + plaques CanvasTexture
+src/player.js        entrées, capsule + Octree, caméra 3e personne
+src/guide.js         PIXEL + chemin lumineux ; autovisit.js : visite automatique
+src/atmosphere.js    caméras de surveillance, néons
+src/audio.js         musiques procédurales + bruitages + 50 Hz (Web Audio)
+src/ui.js a11y.js screens.js  HUD, menu ♿, mode texte, intro, éditeur, borne, certificat
+src/data/            rooms.js (TOUT le contenu) · script.js (répliques, fins)
+src/lasergame/       main.js game.js maze.js bots.js render.js · data/effects.js
+src/shared/          rng.js (mulberry32) · api.js (classements serveur ou local)
+server/index.js      Express : API de classements + dist/
 ```
 
-**Ajouter une expo** = ajouter un objet dans `src/data/rooms.js` (`year`, `title`, `model`, `pos`, `text`, `fun`, `source`), sans toucher au moteur.
+Ajouter une expo = ajouter un objet dans `src/data/rooms.js`. Ajouter un effet de porte = une ligne dans `src/lasergame/data/effects.js`.
 
-## Choix techniques
+## Choix et coupes assumés
 
-- Vite + Three.js, aucune autre dépendance. Collisions `Octree` + `Capsule` (addons three), sans moteur physique.
-- Tout est procédural (primitives three), sauf PIXEL. Aucun fichier audio : la musique et les bruitages sont synthétisés en direct.
-- Le joueur est un personnage en primitives animé par code (repli prévu par le cahier des charges), pour rester léger et 100 % libre de droits.
-- Visite automatique : le rail suit le joueur plutôt que PIXEL, plus simple et plus lisible.
-- Simplifications assumées : pas de joystick mobile (bonus non fait) ; la couleur ne descend jamais sous un plancher (pas de game over).
+- **Vue à la 3e personne conservée** (la v1 fonctionnait bien) plutôt que la première personne du prompt v2 ; l'ambiance passe par l'éclairage, les caméras et le son.
+- Rendu volontairement léger : primitives low-poly, pas de post-process ni de modèles scannés (moins de 1 Mo d'assets hors three.js).
+- Liste de coupe appliquée : mode en ligne et vue visiteur (socket.io) non faits ; le couloir « en boucle » est simplifié (une erreur vous ramène au début).
+- Duel local sur un écran partagé unique (deux cônes de vision), pas d'écran scindé.
+- Pas de joystick mobile.
 
 ## Crédits
 
@@ -107,4 +108,4 @@ Voir [CREDITS.md](CREDITS.md).
 ## Déploiement
 
 Chaque push sur `main` construit le jeu et le publie sur GitHub Pages (`.github/workflows/deploy.yml`).
-À faire une seule fois par le propriétaire du dépôt : *Settings → Pages → Build and deployment → Source : **GitHub Actions***.
+Pour les classements partagés, déployer `npm run server` sur un service Node (Render, Railway, Fly ou VPS).

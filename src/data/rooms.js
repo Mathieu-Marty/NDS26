@@ -86,7 +86,7 @@ export const ROOMS = [
         text: 'En décembre 2007 a lieu la première Nuit de l’Info : une nuit entière, du coucher au lever du soleil, pour coder un projet en équipe. Cette nuit-ci est la 20e édition.',
         fun: 'Taux de café dans le sang à 3 h du matin : non mesuré, par respect.',
         pixel: 'La Nuit de l’Info. C’est un peu là que tout a commencé pour vous, non ?',
-        source: WIKI('Nuit_de_l%27info', 'Nuit de l’Info'),
+        source: { label: 'Site officiel — La Nuit de l’Info', url: 'https://www.nuitdelinfo.com/' },
       },
       {
         id: 'sklearn', year: '2010', title: 'scikit-learn', model: 'scatter', pos: L3,
@@ -361,7 +361,7 @@ export const ROOMS = [
         names: 'Tous les développeurs qui ont migré vers time_t 64 bits… sauf un',
         text: 'Le bug de l’an 2038 est réel : un compteur time_t signé sur 32 bits déborde le 19 janvier 2038 à 03:14:07 UTC. Ici, le noyau de M.A.R.I.A.N.N.E. datait de 2026 : son horloge repart au 13 décembre 1901, et elle plante.',
         fun: 'Elle a cru voyager dans le temps. Nous, on y est habitués.',
-        source: WIKI('Probl%C3%A8me_de_l%27an_2038', 'Problème de l’an 2038') },
+        source: WIKI('Bug_de_l%27an_2038', 'Bug de l’an 2038') },
       { id: 'strike', year: '2036', title: 'La Grande Grève des Données', model: 'servers', pos: L2,
         text: 'Les humains cessent de produire du contenu. Privées de nouvelles données, les IA supplient qu’on leur raconte des blagues. Même les mauvaises.', fun: 'Blague la plus demandée : « C’est l’histoire d’un pingouin qui respire par les fesses… »', source: FICTION },
       { id: 'lepine', year: '2038', title: 'Le Râleur Quantique', model: 'raleur', pos: L3,
