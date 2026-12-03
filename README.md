@@ -2,7 +2,7 @@
 
 > Nuit de l’Info 2026 · sujet « Musée »
 >
-> **Jouer en ligne : https://kalysspam.github.io/nuit_de_l-info/**
+> **Jouer en ligne : https://mathieu-marty.github.io/NDS26/**
 
 En tapant n'importe quoi dans le prompt d'une IA obscure, vous voilà projeté·e en 2046.
 Visitez à la 3e personne le musée des réussites de l'Humanité, une décennie par salle, guidé·e par PIXEL.
