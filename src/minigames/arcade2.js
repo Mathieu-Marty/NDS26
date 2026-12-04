@@ -73,26 +73,27 @@ function briques(api) {
 // --- Pong des Râleurs : premier à 5 contre M.A.R.I.A.N.N.E.
 function pong(api) {
   const me = { y: 240 }, ai = { y: 240 };
-  let ball, score = [0, 0];
-  const serve = (dir) => { ball = { x: 240, y: 260, vx: 230 * dir, vy: (Math.random() - 0.5) * 220 }; };
+  let ball, score = [0, 0], aim = 0;
+  const serve = (dir) => { ball = { x: 240, y: 260, vx: 190 * dir, vy: (Math.random() - 0.5) * 180 }; aim = (Math.random() - 0.5) * 110; };
   serve(1);
   return {
     update(dt, k) {
       me.y = Math.max(80, Math.min(440, me.y + ((k.down ? 1 : 0) - (k.up ? 1 : 0)) * 320 * dt));
-      const target = ball.vx > 0 ? ball.y : 260;
-      ai.y += Math.max(-170 * dt, Math.min(170 * dt, target - ai.y));
+      // M.A.R.I.A.N.N.E. réagit tard, lentement, et vise à côté (elle ne comprend pas le second degré).
+      const target = ball.vx > 0 && ball.x > 260 ? ball.y + aim : 260;
+      ai.y += Math.max(-105 * dt, Math.min(105 * dt, target - ai.y));
       ball.x += ball.vx * dt; ball.y += ball.vy * dt;
       if (ball.y < 44 || ball.y > 472) { ball.vy *= -1; ball.y = Math.max(44, Math.min(472, ball.y)); }
-      const hit = (px, py, side) => Math.abs(ball.x - px) < 10 && Math.abs(ball.y - py) < 42 && Math.sign(ball.vx) === side;
-      if (hit(30, me.y, -1)) { ball.vx = Math.abs(ball.vx) * 1.06; ball.vy = (ball.y - me.y) * 5; api.sfx('click'); }
-      if (hit(450, ai.y, 1)) { ball.vx = -Math.abs(ball.vx) * 1.04; ball.vy = (ball.y - ai.y) * 5; api.sfx('click'); }
+      const hit = (px, py, side, half) => Math.abs(ball.x - px) < 10 && Math.abs(ball.y - py) < half && Math.sign(ball.vx) === side;
+      if (hit(30, me.y, -1, 54)) { ball.vx = Math.min(330, Math.abs(ball.vx) * 1.04); ball.vy = (ball.y - me.y) * 5; aim = (Math.random() - 0.5) * 110; api.sfx('click'); }
+      if (hit(450, ai.y, 1, 42)) { ball.vx = -Math.abs(ball.vx); ball.vy = (ball.y - ai.y) * 4; api.sfx('click'); }
       if (ball.x < -10) { score[1]++; api.sfx('hit'); serve(1); }
       if (ball.x > 490) { score[0]++; api.sfx('bonus'); serve(-1); }
-      if (score[0] >= 5) api.win(); else if (score[1] >= 5) api.lose();
+      if (score[0] >= 3) api.win(); else if (score[1] >= 5) api.lose();
     },
     draw(g) {
       g.strokeStyle = '#444'; g.setLineDash([8, 10]); g.beginPath(); g.moveTo(240, 36); g.lineTo(240, 480); g.stroke(); g.setLineDash([]);
-      g.fillStyle = '#ffe066'; g.fillRect(22, me.y - 38, 10, 76);
+      g.fillStyle = '#ffe066'; g.fillRect(22, me.y - 48, 10, 96);
       g.fillStyle = '#9e9e9e'; g.fillRect(448, ai.y - 38, 10, 76);
       g.fillStyle = '#fff'; g.fillRect(ball.x - 6, ball.y - 6, 12, 12);
       g.font = 'bold 40px monospace'; g.fillText(score[0], 190, 80); g.fillText(score[1], 270, 80);
@@ -104,5 +105,5 @@ function pong(api) {
 export const GAMES = {
   cable: { title: 'Le Câble', rules: 'Le câble réseau doit avaler 10 mises à jour sans se mordre ni toucher les bords.', create: cable },
   briques: { title: 'Casse-CAPTCHA', rules: 'Cassez les 18 cases « Je suis un robot ». Espace pour lancer la balle. 3 balles.', create: briques },
-  pong: { title: 'Pong des Râleurs', rules: 'Battez M.A.R.I.A.N.N.E. : le premier à 5 points gagne. Flèches haut et bas.', create: pong },
+  pong: { title: 'Pong des Râleurs', rules: 'Marquez 3 points avant que M.A.R.I.A.N.N.E. en marque 5. Flèches haut et bas.', create: pong },
 };
