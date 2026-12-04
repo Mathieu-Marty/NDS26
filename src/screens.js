@@ -127,3 +127,21 @@ export function openArcade(pseudo, cb) {
   addEventListener('message', onMsg);
   scr.querySelector('#arcadeQuit').onclick = () => done(null);
 }
+
+// --- Téléporteur : choisir une salle (clic ou touches 1 à 9). cb(index) ou cb(null).
+export function openTeleporter(rooms, current, cb) {
+  const scr = ui.el('section', { id: 'teleporter', class: 'screen', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'tpTitle' });
+  scr.innerHTML = `<div class="box"><h2 id="tpTitle">Téléporteur</h2>
+    <p>Choisissez une salle (clic ou touche 1 à ${rooms.length}). Échap pour annuler.</p>
+    <div class="tplist">${rooms.map((r, k) => `<button class="btn ${k === current ? '' : 'ghost'}" data-room="${k}">${k + 1}. ${ui.esc(r.name)} <small>${ui.esc(r.years)}</small></button>`).join('')}</div></div>`;
+  ui.root.append(scr);
+  const done = (v) => { removeEventListener('keydown', onKey, true); scr.remove(); cb(v); };
+  function onKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(null); return; }
+    const n = Number(e.key);
+    if (n >= 1 && n <= rooms.length) { e.preventDefault(); e.stopPropagation(); done(n - 1); }
+  }
+  addEventListener('keydown', onKey, true);
+  scr.querySelectorAll('[data-room]').forEach((b) => (b.onclick = () => done(Number(b.dataset.room))));
+  scr.querySelector(`[data-room="${current}"]`).focus();
+}

@@ -56,7 +56,7 @@ export const ROOMS = [
       { type: 'sign', pos: [-8, -6], text: 'Vestiaire\nfermé depuis 2031\n(optimisé)' },
       { type: 'sign', pos: [3, -7], text: 'Musée ouvert à tous\nGratuit · Accessible\n♿ menu : Échap' },
       { type: 'postit', pos: [-3, 6], text: 'Ne crois pas les cartels.' },
-      { type: 'duck', pos: [10, 8] },
+      { type: 'duck', pos: [-10, 8] },
       { type: 'suzanne', pos: [-10, -9] },
     ],
   },
@@ -275,7 +275,7 @@ export const ROOMS = [
         text: 'Diagnostic officiel de l’Humanité : PEBKAC, « Problem Exists Between Keyboard And Chair ». Solution retenue : on a retiré la chaise.', fun: 'Le clavier, lui, a été conservé. Il servait encore à M.A.R.I.A.N.N.E.', source: FICTION },
     ],
     eggs: [
-      { type: 'postit', pos: [5.5, 11], text: 'Tout est normal. Sauf ce qui ne l’est pas.' },
+      { type: 'postit', pos: [-5.5, 11], text: 'Tout est normal. Sauf ce qui ne l’est pas.' },
     ],
   },
 
@@ -316,7 +316,7 @@ export const ROOMS = [
     eggs: [
       { type: 'sign', pos: [3, 4], text: 'INDICE DE CONFORMITÉ\nMerci de ne pas\nsauter, courir ni danser.' },
       { type: 'postit', pos: [-11, 0], text: 'Râle. Elle ne sait pas quoi en faire.' },
-      { type: 'suzanne', pos: [11, 12] },
+      { type: 'suzanne', pos: [-11, 12] },
     ],
   },
 
@@ -339,7 +339,7 @@ export const ROOMS = [
     ],
     eggs: [
       { type: 'sign', pos: [6, 5], text: '42' },
-      { type: 'suzanne', pos: [8.5, 8.5] },
+      { type: 'suzanne', pos: [-8.5, 8.5] },
     ],
   },
 

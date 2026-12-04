@@ -1,7 +1,7 @@
 import { ROOMS, RANTS } from './data/rooms.js';
 import { SCRIPT, MARIANNE_VOICE as MV } from './data/script.js';
 import { settings } from './settings.js';
-import { openArcade } from './screens.js';
+import { openArcade, openTeleporter } from './screens.js';
 import { openMinigame } from './minigames/index.js';
 import { getLeaderboard } from './shared/api.js';
 
@@ -109,6 +109,19 @@ export function createStory({ world, player, guide, ui, audio, game, setState, t
         audio.sfx('ding'); ui.toast(SCRIPT.suzanne(game.suzannes)); break;
       case 'wizz': audio.sfx('wizz'); ui.effect('shake'); ui.toast('WIZZ !', 900); break;
       case 'npc': ui.say(it.data.text, it.data.lines[it.step++ % it.data.lines.length], { pitch: 0.9 }); break;
+      case 'teleporter':
+        setState('pause');
+        openTeleporter(ROOMS, game.room, (k) => {
+          setState('museum');
+          if (k === null || k === game.room) return;
+          const r = world.rooms[k];
+          teleport(r.toWorld([0, r.d / 2 - 2.5]));
+          guide.jumpToRoom(k);
+          tryOpen(k);
+          audio.sfx('glitch'); ui.effect('glitch');
+          ui.toast(`Téléportation : ${r.data.name}`);
+        });
+        break;
       case 'minigame':
         setState('pause');
         openMinigame(it.id, (ok) => {

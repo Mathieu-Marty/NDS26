@@ -172,6 +172,14 @@ export class Guide {
 
   next() { this.idx++; this.state = 'walk'; }
 
+  // Téléporteur : PIXEL suit le joueur dans la salle choisie (en avant comme en arrière).
+  jumpToRoom(room) {
+    const k = this.steps.findIndex((s) => s.room === room);
+    if (k < 0) return;
+    this.idx = k; this.state = 'walk';
+    this.root.position.copy(this.steps[k].at);
+  }
+
   // Pour la visite automatique : prochaine étape d'expo.
   skipTo(pos) { this.root.position.copy(pos); this.state = 'walk'; }
 }

@@ -10,6 +10,18 @@ function group(p, rot) { const g = new THREE.Group(); g.position.copy(p); g.rota
 // Éléments spéciaux d'une salle (définis par des clés de rooms.js).
 export function buildFeatures(data, { room, pal, collision, decor, interactables, updaters, box }) {
   const i = room.index;
+  // Téléporteur « secret » (bien visible) : coin en bas à droite, côté entrée. Pour les tests ou après un crash.
+  {
+    const p = room.toWorld([room.w / 2 - 1.6, room.d / 2 - 1.6]);
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.05, 28), mat('#00e5ff', 1.2));
+    pad.position.set(p.x, 0.03, p.z); decor.add(pad);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.04, 8, 32), mat('#b388ff', 2));
+    ring.rotation.x = Math.PI / 2; ring.position.set(p.x, 0.6, p.z); decor.add(ring);
+    const lab = makeLabel('Téléporteur\n(E)', { w: 1, h: 0.45, accent: '#00e5ff', fg: '#00e5ff' });
+    lab.position.set(p.x, 1.7, p.z); lab.rotation.y = faceCenter(room.w / 2 - 1.6, room.d / 2 - 1.6); decor.add(lab);
+    updaters.push((t) => { ring.position.y = 0.6 + Math.sin(t * 2) * 0.35; ring.rotation.z = t; });
+    interactables.push({ kind: 'teleporter', pos: p, room: i, label: 'Utiliser le téléporteur' });
+  }
   if (data.minigame) {
     const mg = data.minigame, p = room.toWorld(mg.pos);
     const g = group(p, faceCenter(mg.pos[0], mg.pos[1]));

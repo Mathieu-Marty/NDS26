@@ -96,3 +96,9 @@ body.contrast .box { border: 2px solid #fff; }
 .mgrules { margin: 0 0 0.5rem; }
 .mgstatus { min-height: 1.4em; font-weight: 700; }
 .mgkeys { color: var(--muted); font-size: 0.85rem; margin: 0; }
+
+/* Téléporteur */
+#teleporter .box { width: min(520px, 100%); }
+.tplist { display: grid; gap: 0.4rem; }
+.tplist .btn { text-align: left; }
+.tplist small { opacity: 0.75; font-weight: 400; margin-left: 0.4rem; }
